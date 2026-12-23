@@ -40,9 +40,12 @@ var io=null,py=0;function lz(){if(io)io.disconnect();io=null;var l=document.quer
  io=new IntersectionObserver(function(es){es.forEach(function(e){var m=e.target;if(e.isIntersecting)m.setAttribute('data-k',m.getAttribute('data-z'));else{m.removeAttribute('data-k');m.removeAttribute('src')}});var w=fp();for(var j in w)pk(+j,0)},{rootMargin:'700px 0px'});for(i=0;i<l.length;i++)io.observe(l[i])}
 // carte : photo seule, la reponse s'ouvre au toucher
 function fi(p){return '<div class="fi" data-f="'+p.k+'">'+(p.im?'<div class="ph"><img alt="Photo à reconnaître" data-z="'+p.k+'" style="width:'+Math.round(p.w*zs(p))+'px;height:'+Math.round(p.h*zs(p))+'px">'+lo(p.k)+'</div>':'<div class="ph sp">Pas de photo<br>'+p.fr+'</div>')+'<div class="rp">'+'</div></div>'}
-function tf(e){var t=e.target;if(gd()||t.closest&&t.closest('.lo,#zo'))return;var c=t.closest&&t.closest('.ph,.fe'),f=c&&c.closest('.fi');if(!f)return;var a=f.querySelector('.rp'),o=!f.classList.contains('op'),y=f.getBoundingClientRect().top;if(o&&!a.innerHTML)a.innerHTML=rp(P.filter(function(p){return p.k==f.getAttribute('data-f')})[0])+'<span class="fe">Cacher</span>';f.classList.toggle('op');if(o)scrollTo(0,scrollY+a.getBoundingClientRect().top-46);else scrollTo(0,scrollY+y-4)}
+function tf(e){var t=e.target;if(gd()||t.closest&&t.closest('.lo,#zo'))return;var c=t.closest&&t.closest('.ph,.fe'),f=c&&c.closest('.fi');if(!f)return;var a=f.querySelector('.rp'),o=!f.classList.contains('op'),y=f.getBoundingClientRect().top;if(o&&!a.innerHTML){a.innerHTML='<div></div><span class="fe">Cacher</span>';zz(a.firstChild,rp(P.filter(function(p){return p.k==f.getAttribute('data-f')})[0]))}f.classList.toggle('op');if(o)scrollTo(0,scrollY+a.getBoundingClientRect().top-46);else scrollTo(0,scrollY+y-4)}
 document.addEventListener('click',tf);
 // pages : le toucher ouvre directement la page choisie. Un 2e toucher recu pendant le changement de page est ignore
+// le texte va dans une zone isolee (shadow DOM) : sinon la montre passe seule en mode Reader et garde une copie figee de la page
+var CS=document.querySelector('style').textContent;function zz(e,s){if(!e.attachShadow){e.innerHTML=s;return}var r=e.shadowRoot||e.attachShadow({mode:'open'});r.innerHTML='<style>'+CS+'</style>'+s}
+function tg(e){return e.composedPath&&e.composedPath()[0]||e.target}
 var CP='',tn=0,ts=0,SY={},LQ='';
 function L(s){return s.replace(/<a ([^>]*?)href="#([^"]*)"/g,'<a $1role="button" onclick="" data-h="$2"')}
 function gh(){try{return decodeURIComponent(location.hash.slice(1))}catch(e){return ''}}
@@ -50,7 +53,7 @@ function to(h){SY[CP]=window.scrollY;CP=h;try{history.pushState(null,'',location
 function hc(){var h=gh();if(h!==CP){SY[CP]=window.scrollY;CP=h;go()}}
 function gd(){var d=Date.now()-tn;return d<450||(ts&&ts<tn&&d<1500)}
 document.addEventListener('touchstart',function(){ts=Date.now()},{passive:true,capture:true});
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-h]');if(!a)return;e.preventDefault();if(gd())return;to(decodeURIComponent(a.getAttribute('data-h')))});
+document.addEventListener('click',function(e){var a=tg(e);a=a.closest&&a.closest('[data-h]');if(!a)return;e.preventDefault();if(gd())return;to(decodeURIComponent(a.getAttribute('data-h')))});
 function pl(p,z){return '<a class="b" href="#p'+p.k+'">'+pc(z>0&&z<=1&&arguments.length==2?z:0)+'<b>'+p.k+'</b> '+p.ru+'<small>'+p.fr+'</small></a>'}
 function short(q){var h=q.a.split('\n').filter(function(l){return /^## .* — [A-Z]/.test(l)}).map(function(l){return l.slice(3).split(' — ')[0]});if(h.length)return h.join(', ');var s=q.r.split('. ')[0],m;if(m=/^Идентификация примесей.*?Морфологическая группа ([^.]*)/.exec(q.r))return 'Примеси: '+m[1];if(m=/(животного|минерального|смешанного) происхождения(?: \(([^)]*)\))?/.exec(s))return m[2]?m[2][0].toUpperCase()+m[2].slice(1):'Сырьё '+m[1]+' происхождения: общий вопрос';if(m=/измельченное ЛРС.*\(([^)]*)\)/.exec(q.r))return 'Анализ ЛРП: '+m[1];return s.length>90?s.slice(0,88).replace(/\s\S*$/,'')+'…':s}
 function ql(q,z){return '<a class="b'+(LQ==q.n?' v':'')+'" href="#q'+q.n+'">'+pc(z>0&&z<=1&&arguments.length==2?z:0)+'<b>'+q.n+'</b> '+E(short(q))+'</a>'}
@@ -113,7 +116,7 @@ document.addEventListener('click',key);document.addEventListener('touchstart',ke
 var IH=1e4;function tp(){IH=Math.min(IH,window.innerHeight);if(window.scrollY<5)M.style.paddingTop=window.innerHeight>IH+14?'27px':''}
 var ph0='';function go(first){if(ph0=='H')py=window.scrollY||py;var h=first===1?'':CP,x,i,s='';if(h[0]=='q')LQ=h.slice(1);if(h=='N'||h=='')org=h;else if(h[0]=='H'||h[0]=='T'||h[0]=='G')org=null;
  if(h[0]=='p'&&(i=P.findIndex(function(p){return 'p'+p.k==h}))>=0){x=P[i];
-  s=back(org!==null?'#'+org:'#G'+x.g[0],(x.k[0]=='S'?'':'P')+x.k)+(x.im?'<div style="position:relative"><img id="ph" alt="" '+(IM[x.k]?'src="'+IM[x.k]+'"':'style="height:120px"')+'>'+lo(x.k)+'</div>':'')+rp(x)+nav(P,i,function(p){return '#p'+p.k})}
+  s=back(org!==null?'#'+org:'#G'+x.g[0],(x.k[0]=='S'?'':'P')+x.k)+(x.im?'<div style="position:relative"><img id="ph" alt="" '+(IM[x.k]?'src="'+IM[x.k]+'"':'style="height:120px"')+'>'+lo(x.k)+'</div>':'')+'<div id="zp"></div>'+nav(P,i,function(p){return '#p'+p.k})}
  else if(h[0]=='q'&&(i=Q.findIndex(function(q){return 'q'+q.n==h}))>=0){x=Q[i];
   s=back(org!==null?'#'+org:'#T'+x.p,'')+'<h1>Question '+x.n+'</h1><div class="t">'+E(x.r)+'</div>'+x.a.split('\n').map(function(l){var m;if(!l.trim())return '';if(l.slice(0,3)=='## '){m=l.slice(3).split(' — ');return m[1]&&/^[A-Z]/.test(m[1])?'<h2>'+A(m[0])+'</h2><div class="t"><i>'+A(m[1])+'</i></div>':'<h2>'+A(l.slice(3))+'</h2>'}
    if(l.slice(0,3)=='!! ')return '<div class="t ask">'+A(l.slice(3))+'</div>';return l.slice(0,2)=='- '?'<div class="l">'+A(l.slice(2)).replace(/^([А-ЯЁ][А-Яа-яё]+(?: база)?:)/,'<b>$1</b>')+'</div>':'<div class="t">'+A(l)+'</div>'}).join('')+nav(Q,i,function(q){return '#q'+q.n},'#T'+x.p)}
@@ -123,7 +126,7 @@ var ph0='';function go(first){if(ph0=='H')py=window.scrollY||py;var h=first===1?
  else if(h[0]=='T'){var g=h.slice(1);s=g?back('#T','')+'<h1>'+E(g)+'</h1>'+Q.filter(function(q){return q.p==g}).map(ql).join(''):back('#','Questions')+G(Q.map(function(q){return q.p})).map(function(g){return '<a class="b" href="#T'+encodeURIComponent(g)+'">'+E(g)+'</a>'}).join('')}
  else if(h=='N'){s='<div class="kr"><span id="kn"></span><a id="kp" role="button" onclick="">Plante</a><a id="kq" role="button" onclick="">Question</a></div><div class="pv" id="kv"></div><div class="kp">'+[1,2,3,'⌫',4,5,6,0,7,8,9,'‹'].map(function(c){return '<button type="button"'+(c=='⌫'||c=='‹'?' class="o"':'')+' data-c="'+c+'">'+c+'</button>'}).join('')+'</div><div id="kc"></div>'}
  else{s='<a class="b g" href="#N">Numéro<small>plante ou question</small></a><input id="s" type="search" placeholder="Nom" autocomplete="off" autocorrect="off" aria-label="Chercher"><div id="r"></div><a class="b g" href="#H">Herbiers<small>touche la photo</small></a><a class="b g" href="#T">Questions<small>130 réponses</small></a><small id="et" style="text-align:center"></small>'}
- zc();M.innerHTML=L(s);scrollTo(0,0);if(x&&x.im&&!IM[x.k])pk(x.b,x.k);var w=fp();for(var j in w)pk(+j,0);et();tn=Date.now();var bk=/^[qp]/.test(ph0)&&/^T./.test(h)&&SY[h];ph0=h;lz();if(h=='H'&&py)scrollTo(0,py);else if(bk)scrollTo(0,bk);tp();setTimeout(function(){if(CP===h)tp()},160);if(h=='N'){fr=1;kd()}var e=document.getElementById('s');if(e){e.value=last;var f=function(){last=e.value;document.getElementById('r').innerHTML=L(find(last))};e.oninput=f;e.onchange=f;if(last)f()}}
+ zc();if(/^[qTGK]/.test(h)&&s){M.innerHTML='<div></div>';zz(M.firstChild,L(s))}else M.innerHTML=L(s);if(h[0]=='p'&&x)zz(document.getElementById('zp'),rp(x));scrollTo(0,0);if(x&&x.im&&!IM[x.k])pk(x.b,x.k);var w=fp();for(var j in w)pk(+j,0);et();tn=Date.now();var bk=/^[qp]/.test(ph0)&&/^T./.test(h)&&SY[h];ph0=h;lz();if(h=='H'&&py)scrollTo(0,py);else if(bk)scrollTo(0,bk);tp();setTimeout(function(){if(CP===h)tp()},160);if(h=='N'){fr=1;kd()}var e=document.getElementById('s');if(e){e.value=last;var f=function(){last=e.value;zz(document.getElementById('r'),L(find(last)))};e.oninput=f;e.onchange=f;if(last)f()}}
 // photos en paquets : chargees apres le texte, puis utilisables sans reseau tant que la page reste ouverte
 var IM={},LO={},NB=9;
 function et(){var e=document.getElementById('et'),n=0;for(var i=0;i<NB;i++)if(LO[i]==2)n++;if(e)e.textContent=n==NB?'Photos prêtes ✓':'Photos : '+n+' / '+NB}
@@ -133,6 +136,5 @@ function nx(){for(var i=0;i<NB;i++)if(LO[i]!=2){pk(i,0,nx);return}}
 setTimeout(nx,1200);
 function fp(){var l=document.querySelectorAll('img[data-k]'),w={};for(var i=0;i<l.length;i++){var k=l[i].getAttribute('data-k');if(l[i].getAttribute('src'))continue;if(IM[k])l[i].src=IM[k];else w[P.filter(function(p){return p.k==k})[0].b]=1}return w}
 addEventListener('hashchange',hc);addEventListener('popstate',hc);
-// la montre affiche une page vide si elle s'ouvre directement sur un long texte
-CP=gh();if(CP[0]=='q'){go(1);setTimeout(function(){go()},900)}else go();
+CP=gh();go();
 </script></body></html>
