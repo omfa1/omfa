@@ -1,9 +1,0 @@
-// sert les fiches depuis l'iPhone, sans connexion ; les photos sont rangees dans photos*.bin (voir files.json)
-self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-const cur=async()=>{const m=await(await caches.open('meta')).match('cur');return m?m.text():null};
-let L=null;const liste=()=>L||(L=fetch('files.json?net='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>new Map(j.files.filter(f=>f.p||f.m).map(f=>[f.u,f]))).catch(e=>{L=null;throw e}));
-// photo demandee avant la fin de l'installation : on lit seulement son morceau du paquet
-const photo=async(u,n)=>{const c=await caches.match(u.href);if(c)return c;const f=(await liste()).get(n);if(!f)return new Response('',{status:404});const r=await fetch(f.p,{headers:{Range:`bytes=${f.o}-${f.o+f.s-1}`}});if(!r.ok)return r;let b=await r.arrayBuffer();if(r.status!=206)b=b.slice(f.o,f.o+f.s);return new Response(b,{headers:{'content-type':'image/jpeg'}})};
-// gros fichier demande avant la fin de l'installation : on recolle ses morceaux
-const gros=async(u,n)=>{const c=await caches.match(u.href);if(c)return c;const f=(await liste()).get(n);if(!f)return fetch(u.href);const z=[];for(const x of f.m){const r=await fetch(x);if(!r.ok)return r;z.push(await r.blob())}return new Response(new Blob(z),{headers:{'content-type':/wasm$/.test(n)?'application/wasm':'application/octet-stream'}})};
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.origin!=location.origin||u.searchParams.has('net'))return;e.respondWith((async()=>{const c=await cur();if(c&&await caches.has(c)){let p=u.pathname;if(p.endsWith('/'))p+='index.html';const r=await(await caches.open(c)).match(u.origin+p);if(r)return r}const n=u.pathname.split('/').pop();return /^photo_\w+\.jpg$/.test(n)?photo(u,n):/^(modele\d\.bin|ort\.wasm)$/.test(n)?gros(u,n):fetch(e.request)})())});
